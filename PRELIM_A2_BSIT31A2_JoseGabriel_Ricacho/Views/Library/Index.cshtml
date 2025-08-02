@@ -1,0 +1,139 @@
+﻿@using PRELIM_A2_BSIT_31A2_JoseGabriel_Ricacho.Models
+@{
+    ViewData["Title"] = "Library Dashboard";
+    var books = ViewBag.Books as List<Book>;
+    var users = ViewBag.Users as List<User>;
+}
+
+<div class="container py-4">
+    <h1 class="mb-4 text-center text-primary" style="font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 2.5rem;">
+         Library Management System
+    </h1>
+
+
+
+    <!-- BOOK TABLE -->
+    <div class="card shadow-sm mb-5">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">Book Information</h4>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover table-striped mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>ISBN</th>
+                        <th>Title</th>
+                        <th>Genre</th>
+                        <th>Date Published</th>
+                        <th>Author</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var book in books)
+                    {
+                        <tr>
+                            <td>@book.ISBN</td>
+                            <td>@book.Title</td>
+                            <td>@book.Genre</td>
+                            <td>@book.DatePublished.ToShortDateString()</td>
+                            <td>@book.Author?.Name</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- USER TABLE -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-success text-white">
+            <h4 class="mb-0">User Information</h4>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover table-striped mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Contact</th>
+                        <th>Books Borrowed</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in users)
+                    {
+                        <tr>
+                            <td>@user.Username</td>
+                            <td>@user.Email</td>
+                            <td>@user.ContactNumber</td>
+                            <td>
+                                @if (user.BorrowedBooks.Any())
+                                {
+                                    <ul class="list-unstyled mb-0">
+                                        @foreach (var b in user.BorrowedBooks)
+                                        {
+                                            <li class="mb-2 border-bottom pb-2">
+                                                <strong>@b.Book.Title</strong><br />
+                                                <small>
+                                                    Borrowed: @b.DateBorrowed.ToShortDateString()<br />
+                                                    Due: @b.DateToBeReturned.ToShortDateString()<br />
+                                                    Returned: @(b.DateReturned?.ToShortDateString() ?? "Not yet returned")
+                                                </small>
+                                            </li>
+                                        }
+                                    </ul>
+                                }
+                                else
+                                {
+                                    <em>No books borrowed</em>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<hr />
+<div class="container d-flex justify-content-center">
+    <div class="w-100" style="max-width: 500px;">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h5 class="card-title"> Add a New Book</h5>
+                <form method="post" asp-action="AddBook">
+                    <input name="isbn" placeholder="ISBN" class="form-control mb-2" />
+                    <input name="title" placeholder="Title" class="form-control mb-2" />
+                    <input name="genre" placeholder="Genre" class="form-control mb-2" />
+                    <input name="publishedDate" type="date" class="form-control mb-2" />
+                    <input name="authorId" type="number" placeholder="Author ID" class="form-control mb-3" />
+                    <button type="submit" class="btn btn-primary w-100">Add Book</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h5 class="card-title"> Borrow a Book</h5>
+                <form method="post" asp-action="BorrowBook">
+                    <input name="userId" type="number" placeholder="User ID" class="form-control mb-2" />
+                    <input name="isbn" placeholder="ISBN" class="form-control mb-2" />
+                    <input name="returnBy" type="date" class="form-control mb-3" />
+                    <button type="submit" class="btn btn-success w-100">Borrow Book</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title"> Return a Book</h5>
+                <form method="post" asp-action="ReturnBook">
+                    <input name="userId" type="number" placeholder="User ID" class="form-control mb-2" />
+                    <input name="isbn" placeholder="ISBN" class="form-control mb-3" />
+                    <button type="submit" class="btn btn-warning w-100">Return Book</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
